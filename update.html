@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Обновление прогресса (приватная панель)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#111; color:#eee; padding:20px; }
+    button { padding:10px 20px; border-radius:6px; font-size:16px; cursor:pointer; }
+  </style>
+</head>
+<body>
+
+<h1>Добавить выполнение за сегодня</h1>
+<button onclick="mark()">Сделано сегодня</button>
+
+<pre id="result"></pre>
+
+<script>
+  const BIN_URL = "https://api.jsonbin.io/v3/b/691cfaa7d0ea881f40f0e0b5";
+  const MASTER_KEY = "$2a$10$GK4vLq.5QgIXJTlYFZATOuqRMUoWhWoBA8R8vx7Z20Q4aC5zCDMPq";
+
+  async function mark() {
+    const today = new Date().toLocaleDateString("ru-RU");
+
+    try {
+      const raw = await fetch(BIN_URL);
+      const json = await raw.json();
+      const arr = json.record.progress || [];
+
+      if (!arr.includes(today)) arr.push(today);
+
+      const saveRes = await fetch(BIN_URL, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Master-Key": MASTER_KEY
+        },
+        body: JSON.stringify({ progress: arr })
+      });
+
+      if (!saveRes.ok) throw new Error("Ошибка сохранения: " + saveRes.status);
+
+      document.getElementById("result").textContent =
+        "Готово!\n" + JSON.stringify(arr, null, 2);
+    } catch (e) {
+      document.getElementById("result").textContent = "Ошибка: " + e.message;
+    }
+  }
+</script>
+
+</body>
+</html>

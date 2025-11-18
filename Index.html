@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Квест 100 отжиманий — Прогресс</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#111; color:#eee; padding:20px; margin:0; }
+    h1 { text-align:center; margin-bottom:20px; }
+    #history { background:#222; padding:15px; border-radius:8px; }
+    .entry { border-bottom:1px solid #444; padding:6px 0; }
+    .entry:last-child { border-bottom:none; }
+  </style>
+</head>
+<body>
+
+<h1>100 отжиманий — Прогресс</h1>
+
+<div id="history">Загрузка…</div>
+
+<script>
+  const BIN_URL = "https://api.jsonbin.io/v3/b/691cfaa7d0ea881f40f0e0b5";
+
+  async function load() {
+    try {
+      const res = await fetch(BIN_URL);
+      const json = await res.json();
+      const data = json.record.progress || [];
+
+      let html = "";
+      data.slice().reverse().forEach(d => {
+        html += `<div class="entry">${d}</div>`;
+      });
+
+      document.getElementById("history").innerHTML = html || "Пока нет записей.";
+    } catch (e) {
+      document.getElementById("history").innerHTML = "Ошибка загрузки данных.";
+      console.error(e);
+    }
+  }
+
+  load();
+</script>
+
+</body>
+</html>
